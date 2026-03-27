@@ -25,6 +25,7 @@ const Toast = ({ message, type }) => {
 };
 
 export default function Login() {
+  const [companyName, setCompanyName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -38,6 +39,8 @@ export default function Login() {
   };
 
   const validateForm = () => {
+    if (!companyName.trim()) return "Company name is required.";
+
     // Manual Email Check
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email) return "Email address is required.";
@@ -58,8 +61,9 @@ export default function Login() {
     }
 
     try {
-      const res = await api.post("/login", { email, password });
+      const res = await api.post("/login", { company_name: companyName, email, password });
       localStorage.setItem("token", res.data.token);
+      localStorage.setItem("company_name", companyName);
       showToast("Successfully logged in!", "success");
       setTimeout(() => navigate("/dashboard"), 1000);
     } catch (err) {
@@ -84,6 +88,17 @@ export default function Login() {
           <p className="subtitle">Please enter your details to access your account.</p>
 
           <form className="auth-form" noValidate onSubmit={handleLogin}>
+            <div className="input-group">
+              <label htmlFor="companyName">Company Name</label>
+              <input
+                id="companyName"
+                type="text"
+                placeholder="Your Company Ltd."
+                value={companyName}
+                onChange={(e) => setCompanyName(e.target.value)}
+              />
+            </div>
+
             <div className="input-group">
               <label htmlFor="email">Email Address</label>
               <input
@@ -129,9 +144,7 @@ export default function Login() {
             <button type="submit" className="auth-submit-btn">Login to Account</button>
           </form>
 
-          <div className="auth-footer">
-            Don't have an account? <Link to="/register">Register here</Link>
-          </div>
+
         </div>
       </div>
     </div>

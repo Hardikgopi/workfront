@@ -10,9 +10,14 @@ const api = axios.create({
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
+    const companyName = localStorage.getItem("company_name");
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    if (companyName) {
+      config.headers["X-Company-Name"] = companyName;
     }
 
     return config;

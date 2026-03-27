@@ -29,6 +29,7 @@ export default function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [role, setRole] = useState("");
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -69,6 +70,9 @@ export default function Register() {
     if (strength.score < 3) return "Password must be stronger (min 8 chars, uppercase, number).";
 
     if (password !== confirmPassword) return "Passwords do not match.";
+
+    if (!role) return "Please select a role.";
+
     return null;
   };
 
@@ -82,15 +86,14 @@ export default function Register() {
     }
 
     try {
-      const res = await api.post("/register", {
+      await api.post("/register", {
         name,
         email,
         password,
-        password_confirmation: confirmPassword,
+        role,
       });
 
-      localStorage.setItem("token", res.data.token);
-      showToast("Account created successfully!", "success");
+      showToast("User registered successfully!", "success");
       setTimeout(() => navigate("/dashboard"), 1000);
     } catch (err) {
       showToast(err.response?.data?.message || "Registration failed. Please try again.", "error");
@@ -210,7 +213,21 @@ export default function Register() {
               </button>
             </div>
 
-            <button type="submit" className="auth-submit-btn">Register Account</button>
+            <div className="input-group">
+              <label htmlFor="role">Role</label>
+              <select
+                id="role"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+              >
+                <option value="" disabled>Select a role</option>
+                <option value="admin">Admin</option>
+                <option value="manager">Manager</option>
+                <option value="employee">Employee</option>
+              </select>
+            </div>
+
+            <button type="submit" className="auth-submit-btn">Register User</button>
           </form>
 
           <div className="auth-footer">
