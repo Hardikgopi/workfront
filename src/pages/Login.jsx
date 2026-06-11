@@ -1,6 +1,7 @@
 import { useState } from "react";
 import api from "../api/api";
 import { useNavigate, Link } from "react-router-dom";
+import { requestForToken } from "../firebase";
 import "../styles/auth.css";
 
 // Simple custom Toast component inline
@@ -51,6 +52,24 @@ export default function Login() {
     return null;
   };
 
+  // Send FCM token to the backend after login
+  const sendFcmTokenToBackend = async (authToken) => {
+    try {
+      const fcmToken = await requestForToken();
+      if (fcmToken) {
+        await api.post(
+          "/fcm-token",
+          { fcm_token: fcmToken },
+          { headers: { Authorization: `Bearer ${authToken}` } }
+        );
+        console.log("FCM token sent to backend successfully");
+      }
+    } catch (err) {
+      console.error("Failed to send FCM token to backend:", err);
+      // Don't block login if FCM token fails
+    }
+  };
+
   const handleLogin = async (e) => {
     e.preventDefault();
 
@@ -62,8 +81,13 @@ export default function Login() {
 
     try {
       const res = await api.post("/login", { company_name: companyName, email, password });
-      localStorage.setItem("token", res.data.token);
+      const authToken = res.data.token;
+      localStorage.setItem("token", authToken);
       localStorage.setItem("company_name", companyName);
+
+      // Send FCM token to backend (non-blocking)
+      sendFcmTokenToBackend(authToken);
+
       showToast("Successfully logged in!", "success");
       setTimeout(() => navigate("/dashboard"), 1000);
     } catch (err) {
